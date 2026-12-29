@@ -30,6 +30,35 @@ def fmt_hours(val: float | None) -> str:
 
 def render_app_header() -> None:
     """Render the shared app title and tagline at the top of every page."""
+    st.markdown(
+        """
+        <style>
+        .block-container {
+            padding-top: 3.5rem !important;
+        }
+        [data-testid="stMainBlockContainer"] h1 {
+            font-size: 1.85rem !important;
+            padding-top: 0 !important;
+            margin-top: 0 !important;
+            margin-bottom: 0.1rem !important;
+            line-height: 1.2 !important;
+        }
+        [data-testid="stMainBlockContainer"] [data-testid="stCaptionContainer"] {
+            margin-top: 0 !important;
+            margin-bottom: 0.35rem !important;
+        }
+        [data-testid="stMainBlockContainer"] [data-testid="stAlert"] {
+            margin-bottom: 0.35rem !important;
+        }
+        [data-testid="stMainBlockContainer"] h2 {
+            padding-top: 0.25rem !important;
+            margin-top: 0.2rem !important;
+            margin-bottom: 0.25rem !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     st.title("NBFC Loan Funnel Intelligence")
     st.caption("Find where vehicle-loan applications drop off, why, and what to fix first.")
 
