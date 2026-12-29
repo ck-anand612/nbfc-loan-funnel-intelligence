@@ -20,7 +20,7 @@ def _clean_terms(text: str) -> str:
     return out
 
 
-st.title("Recommendations")
+st.header("Recommendations")
 st.caption(
     "Candidate product fixes triggered only when observed data crosses configured thresholds. "
     "This page always reflects the full dataset, so sidebar filters are hidden here."

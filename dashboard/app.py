@@ -13,7 +13,7 @@ if str(REPO_ROOT) not in sys.path:
 import streamlit as st
 
 from dashboard.components.filters import render_sidebar_filters
-from dashboard.components.kpi_cards import render_disclaimer_banner
+from dashboard.components.kpi_cards import render_app_header, render_disclaimer_banner
 from dashboard.data_access import data_ready, db_cache_key, load_metadata, query_filtered_bundle
 
 st.set_page_config(
@@ -67,7 +67,8 @@ if nav.title != "Recommendations":
         cache_key, channels, vehicles, start_d, end_d
     )
 
-# Persistent synthetic-data disclaimer on every page
+# Persistent shared header and synthetic-data disclaimer on every page
+render_app_header()
 render_disclaimer_banner(meta)
 
 nav.run()

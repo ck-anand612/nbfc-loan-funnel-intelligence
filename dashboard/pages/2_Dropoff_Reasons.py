@@ -8,7 +8,7 @@ from dashboard.components.charts import build_pareto_bar, format_outcome_col
 from dashboard.components.kpi_cards import render_empty_state
 from dashboard.data_access import STAGE_LABELS
 
-st.title("Drop-off Reasons")
+st.header("Drop-off Reasons")
 st.caption(
     "Why decided applications dropped off, withdrew, were rejected, or stalled "
     "(in-progress applications are excluded because they have not failed yet)."

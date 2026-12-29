@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+# pyrefly: ignore[missing-import]
 import plotly.express as px
 import streamlit as st
 
@@ -9,7 +10,7 @@ from dashboard.components.charts import build_p50_p90_chart, build_tat_heatmap, 
 from dashboard.components.kpi_cards import fmt_hours, render_empty_state
 from dashboard.data_access import CHANNEL_LABELS, STAGE_LABELS
 
-st.title("Time to Disbursal & Speed")
+st.header("Time to Disbursal & Speed")
 st.caption(
     "Completed stage processing times, disbursed-only overall time to disbursal, "
     "and how long open applications have been waiting."

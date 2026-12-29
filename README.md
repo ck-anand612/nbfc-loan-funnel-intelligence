@@ -2,6 +2,8 @@
 
 > **Understanding where a vehicle-loan journey loses customers, and what the product should fix.**
 
+**Live Dashboard:** https://nbfc-loan-funnel-intelligence-zqkwldrjh92cc24mfjjdjs.streamlit.app
+
 > **Synthetic data notice:** This project uses a **synthetic** dataset of **10,000** vehicle-loan applications (`seed = 42`, snapshot date `2026-06-30`). The funnel rates, delays, vehicle-type adjustments, waiting-time drop-off strength, and 7-day stall threshold are illustrative assumptions — **not real NBFC data**. Findings show how the analysis works and are not facts about any real company.
 
 ---

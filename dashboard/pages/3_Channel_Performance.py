@@ -8,7 +8,7 @@ from dashboard.components.charts import build_channel_stage_chart
 from dashboard.components.kpi_cards import fmt_hours, fmt_pct, render_empty_state
 from dashboard.data_access import CHANNEL_LABELS
 
-st.title("Channel Performance")
+st.header("Channel Performance")
 st.caption("Comparing Vehicle Dealership, Branch, and Digital on conversion, time to disbursal, and credit guardrails.")
 
 bundle = st.session_state["dash_bundle"]

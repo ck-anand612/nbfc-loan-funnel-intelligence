@@ -8,7 +8,7 @@ from dashboard.components.charts import build_funnel_chart, build_trend_chart
 from dashboard.components.kpi_cards import render_empty_state, render_kpi_strip
 from dashboard.data_access import STAGE_LABELS
 
-st.title("Overview — Vehicle Loan Funnel")
+st.header("Overview — Vehicle Loan Funnel")
 st.caption("Where applicants drop off between application and disbursement.")
 
 bundle = st.session_state["dash_bundle"]

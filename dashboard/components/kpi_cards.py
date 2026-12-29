@@ -28,6 +28,12 @@ def fmt_hours(val: float | None) -> str:
     return f"{h:.1f} hrs ({h / 24.0:.1f} d)"
 
 
+def render_app_header() -> None:
+    """Render the shared app title and tagline at the top of every page."""
+    st.title("NBFC Loan Funnel Intelligence")
+    st.caption("Find where vehicle-loan applications drop off, why, and what to fix first.")
+
+
 def render_disclaimer_banner(meta: dict[str, Any]) -> None:
     """Render the synthetic-data disclaimer at the top of every page."""
     st.warning(

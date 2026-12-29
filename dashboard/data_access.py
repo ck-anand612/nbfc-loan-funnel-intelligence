@@ -11,6 +11,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+# pyrefly: ignore[missing-import]
 import duckdb
 import pandas as pd
 import streamlit as st
