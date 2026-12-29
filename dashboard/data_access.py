@@ -15,8 +15,9 @@ import duckdb
 import pandas as pd
 import streamlit as st
 
-DB_PATH = Path("data/nbfc_funnel.duckdb")
-PROCESSED_DIR = Path("data/processed")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DB_PATH = REPO_ROOT / "data" / "nbfc_funnel.duckdb"
+PROCESSED_DIR = REPO_ROOT / "data" / "processed"
 
 CHANNEL_LABELS = {
     "dealer": "Vehicle Dealership",

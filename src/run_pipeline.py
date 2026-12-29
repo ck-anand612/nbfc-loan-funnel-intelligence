@@ -20,12 +20,13 @@ from src.load_db import load_database
 from src.recommendations import run_recommendations
 from src.validate_data import load_raw_tables, validate_raw_dataset
 
-CONFIG_PATH = Path("config/simulation_config.yaml")
-RAW_DIR = Path("data/raw")
-SCHEMA_PATH = Path("sql/00_schema.sql")
-DB_PATH = Path("data/nbfc_funnel.duckdb")
-MARTS_SQL_PATH = Path("sql/06_marts.sql")
-PROCESSED_DIR = Path("data/processed")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+CONFIG_PATH = REPO_ROOT / "config" / "simulation_config.yaml"
+RAW_DIR = REPO_ROOT / "data" / "raw"
+SCHEMA_PATH = REPO_ROOT / "sql" / "00_schema.sql"
+DB_PATH = REPO_ROOT / "data" / "nbfc_funnel.duckdb"
+MARTS_SQL_PATH = REPO_ROOT / "sql" / "06_marts.sql"
+PROCESSED_DIR = REPO_ROOT / "data" / "processed"
 
 
 def run_pipeline() -> None:

@@ -23,11 +23,26 @@ st.set_page_config(
 )
 
 if not data_ready():
-    st.error(
-        "Database or processed outputs not found. Please run the pipeline first:\n\n"
-        "`python -m src.run_pipeline`"
-    )
-    st.stop()
+    try:
+        with st.spinner(
+            "Building synthetic dataset, database, and analytics outputs for first-time setup..."
+        ):
+            from src.run_pipeline import run_pipeline
+
+            run_pipeline()
+    except Exception as exc:
+        st.error(
+            f"Automatic data pipeline build failed: {type(exc).__name__}: {exc}"
+        )
+        st.exception(exc)
+        st.stop()
+
+    if not data_ready():
+        st.error(
+            "The pipeline finished, but the expected database or processed outputs "
+            "are still missing (`data/nbfc_funnel.duckdb`, `data/processed/recommendations.json`)."
+        )
+        st.stop()
 
 pages = [
     st.Page("pages/1_Overview.py", title="Overview", icon="🏠", default=True),
