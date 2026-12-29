@@ -1,0 +1,37 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables & secrets
+.env
+.env.*
+*.pem
+*.key
+secrets.toml
+.streamlit/secrets.toml
+
+# Generated data & embedded database (reproducible via: python -m src.run_pipeline)
+data/raw/*
+data/processed/*
+data/*.duckdb
+data/*.duckdb.tmp
+data/*.duckdb.wal
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log

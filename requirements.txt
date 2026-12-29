@@ -1,0 +1,9 @@
+# Tested with Python 3.14.5
+pandas==2.3.3
+numpy==2.4.6
+PyYAML==6.0.3
+duckdb==2.0.1
+pyarrow==25.0.1
+plotly==6.9.0
+streamlit==1.69.0
+pytest==9.0.3

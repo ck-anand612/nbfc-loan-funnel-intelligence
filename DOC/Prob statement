@@ -1,0 +1,49 @@
+NBFC Loan Funnel Intelligence
+
+Understanding where a vehicle-loan journey loses customers, and what the product should fix.
+
+Context
+
+A non-banking finance company (NBFC) offering car and commercial vehicle loans receives applications through three channels: vehicle dealerships, branches and digital. Every application goes through the same journey: application, KYC (identity and document verification), credit decision, approval and disbursement.
+
+Problem statement
+
+Only a fraction of the customers who apply for a vehicle loan end up with a disbursed loan. The business can see the total number of applications and disbursements, but it can't see where customers leave, why they leave, or which channel loses the most. Without that view, improvement efforts are guesses: more marketing spend, more staff, or changes to the process with no evidence behind them.
+
+Problem in one line: Management can't tell where in the loan journey applicants drop off, why, and which fixes would raise the disbursement rate.
+
+Who is affected
+Applicants: lose time, repeat paperwork, and often get no clear reason for delays or rejection.
+Dealers and branch staff: spend effort on applications that stall, and lose trust with customers.
+Product and operations teams: can't prioritise fixes without stage-level data.
+Business leadership: pays for acquisition, but a large share of leads never convert to disbursed loans.
+Why it matters
+
+Every drop-off is a lead that was already acquired, so a small gain in conversion is cheaper than finding new applicants. A long processing time also increases the chance that the customer chooses another lender.
+
+What the project will answer
+Where do applicants drop off between application and disbursement? (biggest funnel bottleneck)
+Why do applications fail? (incomplete applications, document or KYC issues, credit rejection, approved but not disbursed)
+Which channel converts best, and which is slowest? (dealer, branch, digital)
+How long does each stage take, and where do delays build up? (turnaround time)
+Approach
+Build a synthetic dataset of 10,000 vehicle loan applications with stage, channel, reason and timestamps.
+Analyse the funnel using SQL and Python.
+Present the findings in an interactive dashboard (overview, drop-off reasons, channel and speed).
+Turn each finding into a product recommendation with a metric.
+Example recommendations (to be confirmed only if the data supports them)
+Likely problem	Possible product fix
+Drop-off at document verification	Guided document upload with real-time validation
+Slow processing in some channels	Application tracking and delay alerts
+Approved but not disbursed	Clearer offer communication and follow-up reminders
+Success metrics
+North star: application-to-disbursement conversion rate
+Supporting: stage-to-stage conversion, median turnaround time per stage, share of applications stalled at KYC
+Guardrail: credit rejection rate and early delinquency, so that a faster process doesn't approve poorer-quality loans
+Scope
+In scope: funnel conversion, rejection reasons, channel comparison, turnaround time.
+Out of scope: repayment and collections performance, pricing and interest rates, fraud detection.
+Assumptions and limitations
+The dataset is synthetic. The funnel rates and reasons are illustrative assumptions based on general lending knowledge, not real company data.
+The findings show how the analysis works, and they are not facts about any real NBFC.
+Recommendations would need a real A/B test or pilot before any launch.

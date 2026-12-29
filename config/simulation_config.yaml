@@ -1,0 +1,341 @@
+# NBFC Loan Funnel Intelligence — Single Simulation & Rules Configuration
+# This is the ONLY config file for the project. All rates, delays, and thresholds
+# are ILLUSTRATIVE SYNTHETIC ASSUMPTIONS based on general lending knowledge,
+# not real NBFC company data.
+
+synthetic_disclaimer: >-
+  Synthetic illustrative dataset (10,000 applications). Funnel rates,
+  waiting-time drop-off sensitivity, vehicle-type adjustments, and the 7-day
+  stall rule are illustrative assumptions for analytical demonstration only —
+  not real NBFC data.
+
+simulation:
+  n_applications: 10000
+  seed: 42
+  date_window:
+    start_date: "2026-01-01T00:00:00"
+    end_date: "2026-06-30T23:59:59"
+  # Set equal to end_date (strictly < stall_threshold_days after end_date) so
+  # recent open applications naturally fall inside the in_progress window.
+  # HARD RULE: No timestamp in the generated dataset may exceed snapshot_at;
+  # any stage that would finish after snapshot_at stays open (in_progress or
+  # stalled based on stall_threshold_days).
+  snapshot_at: "2026-06-30T23:59:59"
+  stall_threshold_days: 7
+  max_stage_tat_hours: 720.0
+  # Minimum inter-stage gap in minutes (0 allows immediate handoff).
+  handoff_gap_minutes_max: 120
+
+channels:
+  dealer:
+    channel_name: "Vehicle Dealership"
+    acquisition_type: "assisted"
+    share: 0.50
+  branch:
+    channel_name: "Branch"
+    acquisition_type: "assisted"
+    share: 0.25
+  digital:
+    channel_name: "Digital"
+    acquisition_type: "self_serve"
+    share: 0.25
+
+vehicle_types:
+  car:
+    label: "Car"
+    share: 0.65
+    loan_amount_inr:
+      min: 200000
+      max: 2500000
+  commercial_vehicle:
+    label: "Commercial Vehicle"
+    share: 0.35
+    loan_amount_inr:
+      min: 500000
+      max: 6000000
+
+stages:
+  - order: 1
+    name: "application"
+    label: "Application"
+  - order: 2
+    name: "kyc"
+    label: "KYC"
+  - order: 3
+    name: "credit_decision"
+    label: "Credit Decision"
+  - order: 4
+    name: "approval"
+    label: "Approval"
+  - order: 5
+    name: "disbursement"
+    label: "Disbursement"
+
+# ILLUSTRATIVE ASSUMPTION:
+# Probability of dropping off increases with waiting time beyond ref_wait_hours:
+#   p_drop_adj = clamp(p_drop_base * exp(strength * max(0, wait - ref) / ref), 0, max_dropoff_prob)
+# Remaining non-drop-off probabilities are re-normalized so the vector sums to 1.0.
+# Set strength: 0.0 to disable waiting-time sensitivity.
+waiting_time_dropoff:
+  enabled: true
+  strength: 0.45
+  stage_strength_overrides:
+    application: 0.30
+    kyc: 0.50
+    credit_decision: 0.60
+    approval: 0.40
+    disbursement: 0.35
+  ref_wait_hours:
+    application: 2.0
+    kyc: 24.0
+    credit_decision: 24.0
+    approval: 18.0
+    disbursement: 16.0
+  max_dropoff_prob: 0.85
+
+# Log-normal TAT parameters per (stage, channel): median_hours = exp(mu).
+stage_tat_lognormal:
+  application:
+    dealer:  { mu: 0.40, sigma: 0.65 }   # ~1.5 h median
+    branch:  { mu: 0.70, sigma: 0.70 }   # ~2.0 h median
+    digital: { mu: -1.10, sigma: 0.80 }  # ~0.33 h median
+  kyc:
+    dealer:  { mu: 3.18, sigma: 0.75 }   # ~24 h median
+    branch:  { mu: 3.40, sigma: 0.75 }   # ~30 h median
+    digital: { mu: 2.30, sigma: 0.85 }   # ~10 h median
+  credit_decision:
+    dealer:  { mu: 3.00, sigma: 0.70 }   # ~20 h median
+    branch:  { mu: 3.33, sigma: 0.75 }   # ~28 h median
+    digital: { mu: 1.79, sigma: 0.80 }   # ~6 h median
+  approval:
+    dealer:  { mu: 2.77, sigma: 0.65 }   # ~16 h median
+    branch:  { mu: 3.09, sigma: 0.70 }   # ~22 h median
+    digital: { mu: 2.08, sigma: 0.75 }   # ~8 h median
+  disbursement:
+    dealer:  { mu: 2.64, sigma: 0.60 }   # ~14 h median
+    branch:  { mu: 3.00, sigma: 0.65 }   # ~20 h median
+    digital: { mu: 2.30, sigma: 0.70 }   # ~10 h median
+
+# Baseline stage outcome probabilities per channel. Each dict MUST sum to 1.0.
+# "open" represents applications that pause with no movement yet; they are
+# classified at snapshot_at as in_progress (< stall_threshold_days) or stalled
+# (>= stall_threshold_days).
+stage_transition_probs:
+  dealer:
+    application:     { completed: 0.88, dropped_off: 0.11, open: 0.01 }
+    kyc:             { completed: 0.70, dropped_off: 0.23, open: 0.07 }
+    credit_decision: { completed: 0.77, dropped_off: 0.06, rejected: 0.15, open: 0.02 }
+    approval:        { completed: 0.84, dropped_off: 0.13, open: 0.03 }
+    disbursement:    { completed: 0.94, dropped_off: 0.05, open: 0.01 }
+  branch:
+    application:     { completed: 0.85, dropped_off: 0.13, open: 0.02 }
+    kyc:             { completed: 0.66, dropped_off: 0.25, open: 0.09 }
+    credit_decision: { completed: 0.74, dropped_off: 0.07, rejected: 0.16, open: 0.03 }
+    approval:        { completed: 0.81, dropped_off: 0.15, open: 0.04 }
+    disbursement:    { completed: 0.92, dropped_off: 0.06, open: 0.02 }
+  digital:
+    application:     { completed: 0.78, dropped_off: 0.20, open: 0.02 }
+    kyc:             { completed: 0.62, dropped_off: 0.30, open: 0.08 }
+    credit_decision: { completed: 0.76, dropped_off: 0.05, rejected: 0.17, open: 0.02 }
+    approval:        { completed: 0.80, dropped_off: 0.16, open: 0.04 }
+    disbursement:    { completed: 0.93, dropped_off: 0.05, open: 0.02 }
+
+# ILLUSTRATIVE ASSUMPTION — PROPOSED VALUES (pending approval before Phase 1):
+# Vehicle-type adjustments applied on top of channel baselines:
+#   - tat_multiplier (> 0): multiplies median stage TAT (shifts log-normal mu by ln(mult)).
+#   - prob_deltas: additive shifts to non-completed probabilities; "completed"
+#     absorbs -sum(deltas), then probabilities are clamped to [0, 1] and
+#     re-normalized to 1.0 (before waiting-time drop-off adjustment).
+vehicle_type_adjustments:
+  car:
+    application:     { tat_multiplier: 1.00, prob_deltas: { dropped_off: 0.00, open: 0.00 } }
+    kyc:             { tat_multiplier: 1.00, prob_deltas: { dropped_off: 0.00, open: 0.00 } }
+    credit_decision: { tat_multiplier: 1.00, prob_deltas: { dropped_off: 0.00, rejected: 0.00, open: 0.00 } }
+    approval:        { tat_multiplier: 1.00, prob_deltas: { dropped_off: 0.00, open: 0.00 } }
+    disbursement:    { tat_multiplier: 1.00, prob_deltas: { dropped_off: 0.00, open: 0.00 } }
+  commercial_vehicle:
+    application:     { tat_multiplier: 1.15, prob_deltas: { dropped_off: 0.02, open: 0.01 } }
+    kyc:             { tat_multiplier: 1.35, prob_deltas: { dropped_off: 0.04, open: 0.03 } }
+    credit_decision: { tat_multiplier: 1.30, prob_deltas: { dropped_off: 0.01, rejected: 0.04, open: 0.01 } }
+    approval:        { tat_multiplier: 1.20, prob_deltas: { dropped_off: 0.02, open: 0.01 } }
+    disbursement:    { tat_multiplier: 1.25, prob_deltas: { dropped_off: 0.01, open: 0.01 } }
+
+# Controlled reason taxonomy. Weights within each (stage, outcome_type) sum to 1.0.
+# Note: completed and in_progress events always have reason_code = NULL.
+# Note: "EMI or interest rate too high" is a customer-stated drop-off reason only;
+# pricing and interest-rate modelling remain out of scope per context.md.
+stage_reasons:
+  - code: "APP_INCOMPLETE_FORM"
+    stage_name: "application"
+    outcome_type: "dropped_off"
+    category: "incomplete_application"
+    label: "Incomplete application form"
+    weight: 0.55
+  - code: "APP_CUSTOMER_WITHDREW"
+    stage_name: "application"
+    outcome_type: "dropped_off"
+    category: "customer_withdrawal"
+    label: "Customer abandoned before submitting"
+    weight: 0.45
+  - code: "APP_STALLED_DOCS"
+    stage_name: "application"
+    outcome_type: "stalled"
+    category: "processing_delay_stall"
+    label: "Application awaiting completion past threshold"
+    weight: 1.00
+
+  - code: "KYC_INVALID_DOCS"
+    stage_name: "kyc"
+    outcome_type: "dropped_off"
+    category: "document_or_kyc_issue"
+    label: "Invalid or mismatched KYC documents"
+    weight: 0.28
+  - code: "KYC_MISSING_DOCS"
+    stage_name: "kyc"
+    outcome_type: "dropped_off"
+    category: "document_or_kyc_issue"
+    label: "Missing required identity or income proof"
+    weight: 0.24
+  - code: "KYC_CUST_UNAVAILABLE_FIELD_VERIF"
+    stage_name: "kyc"
+    outcome_type: "dropped_off"
+    category: "document_or_kyc_issue"
+    label: "Customer unavailable for field verification"
+    weight: 0.18
+  - code: "KYC_COAPPLICANT_UNAVAILABLE"
+    stage_name: "kyc"
+    outcome_type: "dropped_off"
+    category: "document_or_kyc_issue"
+    label: "Co-applicant or guarantor unavailable"
+    weight: 0.15
+  - code: "KYC_WITHDREW_WAIT"
+    stage_name: "kyc"
+    outcome_type: "dropped_off"
+    category: "customer_withdrawal"
+    label: "Customer withdrew during KYC wait"
+    weight: 0.15
+  - code: "KYC_STALLED_VERIFICATION"
+    stage_name: "kyc"
+    outcome_type: "stalled"
+    category: "processing_delay_stall"
+    label: "KYC verification stalled awaiting documents"
+    weight: 1.00
+
+  - code: "CD_LOW_CREDIT_SCORE"
+    stage_name: "credit_decision"
+    outcome_type: "rejected"
+    category: "credit_rejection"
+    label: "Low credit score or thin bureau history"
+    weight: 0.38
+  - code: "CD_HIGH_FOIR"
+    stage_name: "credit_decision"
+    outcome_type: "rejected"
+    category: "credit_rejection"
+    label: "High debt-to-income ratio"
+    weight: 0.28
+  - code: "CD_POLICY_INELIGIBLE"
+    stage_name: "credit_decision"
+    outcome_type: "rejected"
+    category: "credit_rejection"
+    label: "Did not meet underwriting policy criteria"
+    weight: 0.16
+  # Note: Field verification failed is not purely credit-score based, but is
+  # classified as a rejection at credit_decision and INCLUDED in the credit
+  # rejection rate guardrail.
+  - code: "CD_FIELD_VERIFICATION_FAILED"
+    stage_name: "credit_decision"
+    outcome_type: "rejected"
+    category: "credit_rejection"
+    label: "Field verification failed"
+    weight: 0.18
+  - code: "CD_WITHDREW_WAIT"
+    stage_name: "credit_decision"
+    outcome_type: "dropped_off"
+    category: "customer_withdrawal"
+    label: "Customer withdrew or chose another lender while waiting"
+    weight: 1.00
+  - code: "CD_STALLED_UNDERWRITING"
+    stage_name: "credit_decision"
+    outcome_type: "stalled"
+    category: "processing_delay_stall"
+    label: "Credit review stalled past threshold"
+    weight: 1.00
+
+  - code: "APR_DOWN_PAYMENT_NOT_ARRANGED"
+    stage_name: "approval"
+    outcome_type: "dropped_off"
+    category: "approved_not_disbursed"
+    label: "Down payment not arranged"
+    weight: 0.25
+  - code: "APR_EMI_OR_RATE_TOO_HIGH"
+    stage_name: "approval"
+    outcome_type: "dropped_off"
+    category: "approved_not_disbursed"
+    label: "EMI or interest rate too high"
+    weight: 0.22
+  - code: "APR_LOAN_AMOUNT_TOO_LOW"
+    stage_name: "approval"
+    outcome_type: "dropped_off"
+    category: "approved_not_disbursed"
+    label: "Loan amount offered too low"
+    weight: 0.18
+  - code: "APR_CHOSE_OTHER_LENDER"
+    stage_name: "approval"
+    outcome_type: "dropped_off"
+    category: "approved_not_disbursed"
+    label: "Customer chose another lender after approval"
+    weight: 0.15
+  - code: "APR_OFFER_DECLINED"
+    stage_name: "approval"
+    outcome_type: "dropped_off"
+    category: "approved_not_disbursed"
+    label: "Customer declined approved offer"
+    weight: 0.10
+  - code: "APR_DOC_PENDING_EXIT"
+    stage_name: "approval"
+    outcome_type: "dropped_off"
+    category: "approved_not_disbursed"
+    label: "Failed to complete post-approval formalities"
+    weight: 0.10
+  - code: "APR_STALLED_ACCEPTANCE"
+    stage_name: "approval"
+    outcome_type: "stalled"
+    category: "processing_delay_stall"
+    label: "Offer acceptance stalled past threshold"
+    weight: 1.00
+
+  - code: "DISB_DEALER_ISSUE"
+    stage_name: "disbursement"
+    outcome_type: "dropped_off"
+    category: "approved_not_disbursed"
+    label: "Dealer invoice or vehicle delivery issue"
+    weight: 0.55
+  - code: "DISB_BANK_MANDATE_FAIL"
+    stage_name: "disbursement"
+    outcome_type: "dropped_off"
+    category: "approved_not_disbursed"
+    label: "Bank mandate or disbursement setup failure"
+    weight: 0.45
+  - code: "DISB_STALLED_PAYOUT"
+    stage_name: "disbursement"
+    outcome_type: "stalled"
+    category: "processing_delay_stall"
+    label: "Disbursement payout stalled past threshold"
+    weight: 1.00
+
+# Trigger thresholds for evidence-gated MVP src/recommendations.py.
+# These are illustrative operational/business policy thresholds — NOT tuned to
+# force specific recommendations from this synthetic config.
+# Triggered recommendations are ranked descending by addressable_applications
+# (only the reason codes the proposed fix can realistically affect).
+# Do NOT sum across rules because one application can match multiple rules,
+# and addressable does NOT mean all of those applications will be recovered.
+recommendations:
+  rank_by: "addressable_applications"
+  min_sample_size: 30                         # Avoid noise from very small cohorts
+  kyc_dropoff_rate_threshold: 0.20            # >1 in 5 KYC entrants lost signals avoidable doc/verification friction
+  kyc_stall_share_threshold: 0.05             # >1 in 20 mature apps idle >=7d at KYC indicates queue blockage
+  credit_decision_withdrawal_rate_threshold: 0.05  # >=5% verified applicants quitting mid-review indicates wait-time loss
+  channel_overall_tat_threshold_hours: 72.0   # >3-day disbursed-loan median TAT raises risk of losing buyers to rival lenders
+  channel_tat_gap_ratio_threshold: 1.5        # Flag only when slowest channel is >=1.5x slower than fastest channel
+  approved_not_disbursed_rate_threshold: 0.15 # >15% of credit-passed apps lost after approval is high-cost late-funnel leakage
